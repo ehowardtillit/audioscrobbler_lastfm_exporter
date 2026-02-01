@@ -590,11 +590,12 @@ class LastFmToSqlite:
             api_playcount = int(user_info.get('playcount', 0))
             if api_playcount > 0:
                 missing = api_playcount - scrobbles_count
-                if missing > 0:
-                    print(f"\n⚠ Last.fm reports {api_playcount:,} scrobbles ({missing:,} missing)")
+                pct = (scrobbles_count / api_playcount) * 100
+                if pct < 99.0:  # Only warn if less than 99% synced
+                    print(f"\n⚠ Last.fm reports {api_playcount:,} scrobbles ({missing:,} difference)")
                     print("  Run with --recover to fetch missing historical data")
                 else:
-                    print(f"\n✓ All {api_playcount:,} scrobbles synced!")
+                    print(f"\n✓ Synced {scrobbles_count:,} of {api_playcount:,} scrobbles ({pct:.1f}%)")
             
     def close(self):
         """Close database connection"""
